@@ -67,6 +67,7 @@ from authentik.core.api.utils import (
 )
 from authentik.core.middleware import (
     SESSION_KEY_IMPERSONATE_ORIGINAL_USER,
+    SESSION_KEY_IMPERSONATE_REASON,
     SESSION_KEY_IMPERSONATE_USER,
 )
 from authentik.core.models import (
@@ -815,6 +816,10 @@ class UserViewSet(
 
         request.session[SESSION_KEY_IMPERSONATE_ORIGINAL_USER] = request.user
         request.session[SESSION_KEY_IMPERSONATE_USER] = user_to_be
+        # payware patch: keep the reason in the session too, so an OIDC scope mapping can put it in
+        # the token and the downstream application can store it in its own compliance record.
+        # See SESSION_KEY_IMPERSONATE_REASON in authentik/core/middleware.py.
+        request.session[SESSION_KEY_IMPERSONATE_REASON] = reason
 
         Event.new(EventAction.IMPERSONATION_STARTED, reason=reason).from_http(request, user_to_be)
 
@@ -840,6 +845,9 @@ class UserViewSet(
 
         del request.session[SESSION_KEY_IMPERSONATE_USER]
         del request.session[SESSION_KEY_IMPERSONATE_ORIGINAL_USER]
+        # payware patch: clear the reason with the rest of the impersonation state, or the next
+        # token issued on this session would carry a stale one.
+        request.session.pop(SESSION_KEY_IMPERSONATE_REASON, None)
 
         Event.new(EventAction.IMPERSONATION_ENDED).from_http(request, original_user)
 

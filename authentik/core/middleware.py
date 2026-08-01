@@ -17,6 +17,18 @@ from structlog.contextvars import STRUCTLOG_KEY_PREFIX
 
 SESSION_KEY_IMPERSONATE_USER = "authentik/impersonate/user"
 SESSION_KEY_IMPERSONATE_ORIGINAL_USER = "authentik/impersonate/original_user"
+# payware patch: the stated reason for the impersonation, kept in the session alongside the two keys
+# above so it can be read at token-issuance time.
+#
+# Upstream records the reason only on the IMPERSONATION_STARTED Event. That answers "why did an
+# operator start a session", but a downstream application receiving the OIDC token cannot see it -
+# by then the browser session is gone and only `token.session` remains, so a scope mapping would
+# have to guess which Event belongs to this session by timestamp. payware needs the reason inside
+# its own compliance record (support_access_log.reason is NOT NULL), because a bank auditing support
+# access to a tenant must be able to read one trail, not correlate two systems.
+#
+# Written here, read by the payware-impersonation-scope mapping in the payware blueprints.
+SESSION_KEY_IMPERSONATE_REASON = "authentik/impersonate/reason"
 RESPONSE_HEADER_ID = "X-authentik-id"
 KEY_AUTH_VIA = "auth_via"
 KEY_USER = "user"
