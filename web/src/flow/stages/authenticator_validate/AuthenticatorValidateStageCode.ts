@@ -18,12 +18,57 @@ import { msg } from "@lit/localize";
 import { html, LitElement, TemplateResult } from "lit";
 import { customElement } from "lit/decorators.js";
 
+/**
+ * Device classes whose codes are always six digits here: TOTP (our setup stage uses 6 digits),
+ * SMS and email (authentik generates 6-digit tokens). Static backup tokens are longer and
+ * alphanumeric, so they keep the Continue button.
+ */
+const AUTO_SUBMIT_CLASSES: ReadonlySet<DeviceClassesEnum> = new Set([
+    DeviceClassesEnum.Totp,
+    DeviceClassesEnum.Sms,
+    DeviceClassesEnum.Email,
+]);
+
+const AUTO_SUBMIT_PATTERN = /^\d{6}$/;
+
 @customElement("ak-stage-authenticator-validate-code")
 export class AuthenticatorValidateStageWebCode extends BaseDeviceStage<
     AuthenticatorValidationChallenge,
     AuthenticatorValidationChallengeResponseRequest
 > {
     static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
+    /** Set once a complete code has been submitted, so one code is never sent twice. */
+    #autoSubmitted = false;
+
+    /**
+     * Submit the form as soon as a complete code is in the field, whether typed, pasted or
+     * filled by a password manager or the phone's one-time-code autofill. Spaces from a pasted
+     * "123 456" are removed first. Editing the code after a rejected attempt re-arms it.
+     */
+    #onCodeInput = (event: Event): void => {
+        const deviceClass = this.deviceChallenge?.deviceClass;
+        if (!deviceClass || !AUTO_SUBMIT_CLASSES.has(deviceClass)) {
+            return;
+        }
+
+        const input = event.target as HTMLInputElement;
+        const code = input.value.replace(/\s/g, "");
+
+        if (!AUTO_SUBMIT_PATTERN.test(code)) {
+            this.#autoSubmitted = false;
+            return;
+        }
+        if (this.#autoSubmitted) {
+            return;
+        }
+        if (input.value !== code) {
+            input.value = code;
+        }
+
+        this.#autoSubmitted = true;
+        input.form?.requestSubmit();
+    };
 
     render(): TemplateResult {
         const staticDevice = this.deviceChallenge?.deviceClass === DeviceClassesEnum.Static;
@@ -51,6 +96,7 @@ export class AuthenticatorValidateStageWebCode extends BaseDeviceStage<
                     autofocus
                     spellcheck="false"
                     autocomplete="one-time-code"
+                    @input=${this.#onCodeInput}
                     class="pf-c-form-control pf-m-monospace"
                     value="${PasswordManagerPrefill.totp || ""}"
                     required
