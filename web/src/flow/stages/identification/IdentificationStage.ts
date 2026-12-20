@@ -47,6 +47,21 @@ import { html, nothing, PropertyValues, ReactiveControllerHost } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 
+/**
+ * payware: translates the primary action labels our blueprints set, which reach the page in
+ * English. Falls back to the original text if no translation is found.
+ */
+function translatePrimaryAction(action: string): string {
+    const translations: Record<string, () => string> = {
+        "Log in": () => msg("Log in", { id: "flow-action-log-in" }),
+        "Continue": () => msg("Continue", { id: "flow-action-continue" }),
+        "Submit": () => msg("Submit", { id: "flow-action-submit" }),
+        "Reset password": () => msg("Reset password", { id: "flow-action-reset-password" }),
+        "Send Email": () => msg("Send Email", { id: "flow-action-send-email" }),
+    };
+    return translations[action]?.() ?? action;
+}
+
 type IdentificationFooter = Partial<Pick<IdentificationChallenge, "enrollUrl" | "recoveryUrl">>;
 
 export type IdentificationHost = IdentificationStage & ReactiveControllerHost;
@@ -382,7 +397,7 @@ export class IdentificationStage extends BaseStage<
                     type="submit"
                     class="pf-c-button pf-m-primary pf-m-block"
                 >
-                    ${primaryAction}
+                    ${translatePrimaryAction(primaryAction)}
                 </button>
             </div>
             ${passwordlessUrl ? html`<ak-divider>${msg("Or")}</ak-divider>` : nothing}`;

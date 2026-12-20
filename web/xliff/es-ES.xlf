@@ -10917,6 +10917,7 @@ El valor de este campo se compara con el atributo de pertenencia del usuario.</t
 </trans-unit>
 <trans-unit id="sb3d4f79d9d8b71e5">
   <source>Submit</source>
+  <target>Enviar</target>
 </trans-unit>
 <trans-unit id="sd348917df892e7a5">
   <source>Requester</source>
@@ -12161,6 +12162,7 @@ El valor de este campo se compara con el atributo de pertenencia del usuario.</t
 </trans-unit>
 <trans-unit id="s8465a2caa2d9ea5d">
   <source>Endpoints</source>
+  <target>Puntos de Conexión</target>
 </trans-unit>
 <trans-unit id="se275ef18f06cf8eb">
   <source>Bound</source>
@@ -13377,6 +13379,158 @@ El valor de este campo se compara con el atributo de pertenencia del usuario.</t
     <note from="lit-localize">The second placeholder is a pluralized user count, such as '3 users'.</note>
   </trans-unit>
 </group>
+<!-- #region payware -->
+<trans-unit id="flow-action-log-in">
+  <source>Log in</source>
+  <target>Iniciar sesión</target>
+  <note from="lit-localize">Primary action button for login flows</note>
+</trans-unit>
+<trans-unit id="flow-action-continue">
+  <source>Continue</source>
+  <target>Continuar</target>
+  <note from="lit-localize">Primary action button for continuation</note>
+</trans-unit>
+<trans-unit id="flow-action-submit">
+  <source>Submit</source>
+  <target>Enviar</target>
+  <note from="lit-localize">Primary action button for form submission</note>
+</trans-unit>
+<trans-unit id="flow-action-reset-password">
+  <source>Reset password</source>
+  <target>Restablecer contraseña</target>
+  <note from="lit-localize">Primary action button for password reset</note>
+</trans-unit>
+<trans-unit id="flow-action-send-email">
+  <source>Send Email</source>
+  <target>Enviar correo</target>
+  <note from="lit-localize">Primary action button for sending email</note>
+</trans-unit>
+<trans-unit id="prompt-label-password">
+  <source>Password</source>
+  <target>Contraseña</target>
+  <note from="lit-localize">Prompt label for password field</note>
+</trans-unit>
+<trans-unit id="prompt-label-new-password">
+  <source>New Password</source>
+  <target>Nueva contraseña</target>
+  <note from="lit-localize">Prompt label for new password field</note>
+</trans-unit>
+<trans-unit id="prompt-label-repeat-new-password">
+  <source>Repeat New Password</source>
+  <target>Repetir nueva contraseña</target>
+  <note from="lit-localize">Prompt label for repeat new password field</note>
+</trans-unit>
+<trans-unit id="prompt-label-password-repeat">
+  <source>Password (repeat)</source>
+  <target>Contraseña (repetir)</target>
+  <note from="lit-localize">Prompt label for password repeat field</note>
+</trans-unit>
+<trans-unit id="prompt-label-repeat-password">
+  <source>Repeat Password</source>
+  <target>Repetir contraseña</target>
+  <note from="lit-localize">Prompt label for repeat password field</note>
+</trans-unit>
+<trans-unit id="prompt-label-first-name">
+  <source>First Name</source>
+  <target>Nombre</target>
+  <note from="lit-localize">Prompt label for first name field</note>
+</trans-unit>
+<trans-unit id="prompt-label-last-name">
+  <source>Last Name</source>
+  <target>Apellido</target>
+  <note from="lit-localize">Prompt label for last name field</note>
+</trans-unit>
+<trans-unit id="prompt-label-email">
+  <source>Email</source>
+  <target>Correo electrónico</target>
+  <note from="lit-localize">Prompt label for email field</note>
+</trans-unit>
+<trans-unit id="prompt-label-username">
+  <source>Username</source>
+  <target>Nombre de usuario</target>
+  <note from="lit-localize">Prompt label for username field</note>
+</trans-unit>
+<trans-unit id="prompt-label-preferred-language">
+  <source>Preferred Language</source>
+  <target>Idioma preferido</target>
+  <note from="lit-localize">Prompt label for preferred language field</note>
+</trans-unit>
+<trans-unit id="prompt-subtext-password-requirements">
+  <source>Password must be at least 8 characters and include uppercase, lowercase, number, and special character.</source>
+  <target>La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y caracteres especiales.</target>
+  <note from="lit-localize">Password requirements hint text</note>
+</trans-unit>
+<trans-unit id="prompt-placeholder-password">
+  <source>Password</source>
+  <target>Contraseña</target>
+  <note from="lit-localize">Placeholder for password input field</note>
+</trans-unit>
+<trans-unit id="prompt-placeholder-new-password">
+  <source>New Password</source>
+  <target>Nueva contraseña</target>
+  <note from="lit-localize">Placeholder for new password input field</note>
+</trans-unit>
+<trans-unit id="prompt-placeholder-password-repeat">
+  <source>Password (repeat)</source>
+  <target>Contraseña (repetir)</target>
+  <note from="lit-localize">Placeholder for password repeat input field</note>
+</trans-unit>
+<trans-unit id="prompt-placeholder-repeat-new-password">
+  <source>Repeat New Password</source>
+  <target>Repetir nueva contraseña</target>
+  <note from="lit-localize">Placeholder for repeat new password input field</note>
+</trans-unit>
+<trans-unit id="prompt-placeholder-repeat-password">
+  <source>Repeat Password</source>
+  <target>Repetir contraseña</target>
+  <note from="lit-localize">Placeholder for repeat password input field</note>
+</trans-unit>
+<trans-unit id="prompt-placeholder-first-name">
+  <source>First Name</source>
+  <target>Nombre</target>
+  <note from="lit-localize">Placeholder for first name input field</note>
+</trans-unit>
+<trans-unit id="prompt-placeholder-last-name">
+  <source>Last Name</source>
+  <target>Apellido</target>
+  <note from="lit-localize">Placeholder for last name input field</note>
+</trans-unit>
+<trans-unit id="device-type-webauthn">
+  <source>WebAuthn Device</source>
+  <target>Dispositivo WebAuthn</target>
+  <note from="lit-localize">MFA device type label for WebAuthn authenticators</note>
+</trans-unit>
+<trans-unit id="flow-title-sign-in">
+  <source>Sign In</source>
+  <target>Iniciar sesión</target>
+  <note from="lit-localize">Flow title for authentication/login flows</note>
+</trans-unit>
+<trans-unit id="flow-title-reset-password">
+  <source>Reset Password</source>
+  <target>Restablecer contraseña</target>
+  <note from="lit-localize">Flow title for password recovery flows</note>
+</trans-unit>
+<trans-unit id="flow-title-change-password">
+  <source>Change Password</source>
+  <target>Cambiar contraseña</target>
+  <note from="lit-localize">Flow title for password change flows</note>
+</trans-unit>
+<trans-unit id="flow-title-register">
+  <source>Register</source>
+  <target>Registrarse</target>
+  <note from="lit-localize">Flow title for enrollment/registration flows</note>
+</trans-unit>
+<trans-unit id="flow-title-update-profile">
+  <source>Update Profile</source>
+  <target>Actualizar perfil</target>
+  <note from="lit-localize">Flow title for user settings/profile update flows</note>
+</trans-unit>
+<trans-unit id="flow-title-complete-account">
+  <source>Complete Your Account</source>
+  <target>Completar tu cuenta</target>
+  <note from="lit-localize">Flow title for invitation/account completion flows</note>
+</trans-unit>
+<!-- #endregion -->
 </body>
 </file>
 </xliff>

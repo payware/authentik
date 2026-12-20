@@ -8,8 +8,26 @@ import { SlottedTemplateResult } from "#elements/types";
 
 import { FormStaticChallenge } from "#flow/types";
 
+import { msg } from "@lit/localize";
 import { CSSResult, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
+
+/**
+ * payware: translates the flow titles our blueprints set, which reach the page in English.
+ * Falls back to the original title if no translation is found.
+ */
+function translateFlowTitle(title: string): string {
+    const translations: Record<string, () => string> = {
+        "Sign In": () => msg("Sign In", { id: "flow-title-sign-in" }),
+        "Reset Password": () => msg("Reset Password", { id: "flow-title-reset-password" }),
+        "Change Password": () => msg("Change Password", { id: "flow-title-change-password" }),
+        "Register": () => msg("Register", { id: "flow-title-register" }),
+        "Update Profile": () => msg("Update Profile", { id: "flow-title-update-profile" }),
+        "Complete Your Account": () =>
+            msg("Complete Your Account", { id: "flow-title-complete-account" }),
+    };
+    return translations[title]?.() ?? title;
+}
 
 /**
  * @class FlowCard
@@ -47,7 +65,7 @@ export class FlowCard extends AKElement {
             </h1>`;
         } else if (this.challenge?.flowInfo?.title) {
             title = html`<h1 class="pf-c-title pf-m-3xl ak-m-clamped">
-                ${this.challenge.flowInfo.title}
+                ${translateFlowTitle(this.challenge.flowInfo.title)}
             </h1>`;
         }
 

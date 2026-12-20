@@ -1,0 +1,142 @@
+name: Build and Push Docker Image
+
+# Since 2026.11 the image compiles Rust (the core) as well as Python and the web UI. Built under
+# QEMU emulation that would take hours, so each architecture builds on its own native runner and
+# pushes by digest, and the merge job joins the two into one multi-arch tag set. The runner labels
+# are the ones upstream builds on; arm64 runners are free for public repositories.
+
+on:
+  push:
+    branches:
+      - main
+      - 'version/*'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag (leave empty for branch-based tag)'
+        required: false
+        type: string
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: payware/authentik
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-26.04
+          - arch: arm64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Make space on disk
+        run: |
+          sudo mkdir -p /tmp/empty/
+          sudo rsync -a --delete /tmp/empty/ /usr/local/lib/android/
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The TypeScript API client is in the repository (packages/client-ts) and the GeoIP data
+      # comes from a public image, so the build needs no download step and no secrets.
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: lifecycle/container/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          build-args: |
+            GIT_BUILD_HASH=${{ github.sha }}
+            VERSION=${{ github.ref_name }}
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=build-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=build-${{ matrix.arch }}
+
+      - name: Export digest
+        run: |
+          mkdir -p "${{ runner.temp }}/digests"
+          digest="${{ steps.build.outputs.digest }}"
+          touch "${{ runner.temp }}/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            # Use manual tag if provided
+            type=raw,value=${{ inputs.tag }},enable=${{ inputs.tag != '' }}
+            # Branch name (e.g., version/2026.11.1-bg -> version-2026.11.1-bg-<sha>)
+            type=ref,event=branch,suffix=-{{sha}}
+            # For version/* branches, also move bg-latest. Nothing runs bg-latest: production and
+            # the local setup pin the image by tag and digest in authentik/docker-compose.yml.
+            type=raw,value=bg-latest,enable=${{ startsWith(github.ref, 'refs/heads/version/') }}
+            # Git tag
+            type=ref,event=tag
+            # SHA
+            type=sha,prefix=sha-
+
+      - name: Create manifest list and push
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          docker buildx imagetools create \
+            $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@sha256:%s ' *)
+
+      - name: Inspect image
+        run: |
+          docker buildx imagetools inspect "$(jq -r '.tags[0]' <<< "$DOCKER_METADATA_OUTPUT_JSON")"

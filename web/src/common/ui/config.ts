@@ -51,6 +51,24 @@ export interface UIConfig {
         requests: boolean;
         // Agents
         agents: boolean;
+        // "My applications" title on library page
+        libraryTitle: boolean;
+        // App group headers on library page
+        appGroupHeaders: boolean;
+    };
+    userSettingsTabs: {
+        // User details tab (always shown if flow configured)
+        details: boolean;
+        // Sessions tab
+        sessions: boolean;
+        // Consent tab
+        consents: boolean;
+        // MFA Devices tab
+        mfa: boolean;
+        // Connected services tab
+        sources: boolean;
+        // Tokens and App passwords tab
+        tokens: boolean;
     };
     navbar: {
         userDisplay: UserDisplay;
@@ -81,6 +99,16 @@ export const DefaultUIConfig = {
         search: true,
         requests: true,
         agents: true,
+        libraryTitle: true,
+        appGroupHeaders: true,
+    },
+    userSettingsTabs: {
+        details: true,
+        sessions: true,
+        consents: true,
+        mfa: true,
+        sources: true,
+        tokens: true,
     },
     layout: {
         type: LayoutType.row,

@@ -1,5 +1,5 @@
 import "#elements/LoadingOverlay";
-import "#elements/locale/ak-locale-select";
+import "#elements/locale/ak-locale-links";
 import "#flow/components/ak-brand-footer";
 import "#flow/components/ak-flow-card";
 import "#flow/inspector/FlowInspectorButton";
@@ -99,15 +99,13 @@ export type FlowExecutorState =
  * @part content - The container for the stage content.
  * @part content-iframe - The iframe element when using a frame background layout.
  * @part footer - The footer container.
- * @part locale-select - The locale select component.
+ * @part locale-links - The payware language links.
  * @part branding - The branding element, used for the background image in some layouts.
  * @slot overlay-card - Loading overlay placed over the card.
  * @slot overlay-viewport - Loading overlay placed over the viewport, used on small screens and sidebar layouts.
  * @part challenge-additional-actions - Container in stages which have additional actions.
  * @part challenge-footer-band - Container for the stage footer, used for additional actions in some stages.
  * @part challenge-source-icon - The icon of a source on the identification stage.
- * @part locale-select-label - The label of the locale select component.
- * @part locale-select-select - The select element of the locale select component.
  */
 @customElement("ak-flow-executor")
 export class FlowExecutor extends WithBrandConfig(Interface) implements StageHost {
@@ -538,11 +536,7 @@ export class FlowExecutor extends WithBrandConfig(Interface) implements StageHos
         const overlaysVisible = loading && challenge;
 
         return html`<div class="pf-c-login" data-layout=${this.layout} part="login">
-            <ak-locale-select
-                part="locale-select"
-                exportparts="label:locale-select-label,select:locale-select-select"
-                class="pf-m-dark"
-            ></ak-locale-select>
+            <ak-locale-links part="locale-links"></ak-locale-links>
             ${this.renderFrameBackground()}
             <header class="pf-c-login__header">
                 <ak-flow-inspector-button></ak-flow-inspector-button>

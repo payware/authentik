@@ -17,7 +17,7 @@ import { kebabCase } from "change-case";
 import type { HTMLAttributes } from "react";
 
 import { msg } from "@lit/localize";
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { RefOrCallback } from "lit/directives/ref.js";
 import { repeat } from "lit/directives/repeat.js";
 
@@ -36,6 +36,7 @@ export interface AKLibraryApplicationListProps extends HTMLAttributes<HTMLDivEle
     selectedApp?: Application | null;
     targetRef?: RefOrCallback | null;
     onAppClick?: (app: Application) => Promise<void>;
+    showGroupHeaders?: boolean;
 }
 
 /**
@@ -50,6 +51,7 @@ export const AKLibraryApplicationList: LitFC<AKLibraryApplicationListProps> = ({
     selectedApp,
     targetRef,
     onAppClick,
+    showGroupHeaders = true,
     ...props
 }) => {
     const columnCount = LayoutColumnCount[layout] ?? 1;
@@ -104,12 +106,20 @@ export const AKLibraryApplicationList: LitFC<AKLibraryApplicationListProps> = ({
                     data-group-index=${groupIndex}
                     data-app-count=${apps.length}
                 >
-                    <legend
-                        class="pf-c-content ${!groupLabel ? "sr-only more-contrast-only" : ""}"
-                        part="app-group-header"
-                    >
-                        <h2 id=${`app-group-${groupID}`}>${groupLabel || msg("Ungrouped")}</h2>
-                    </legend>
+                    ${
+                        showGroupHeaders
+                            ? html`<legend
+                                  class="pf-c-content ${!groupLabel
+                                      ? "sr-only more-contrast-only"
+                                      : ""}"
+                                  part="app-group-header"
+                              >
+                                  <h2 id=${`app-group-${groupID}`}>
+                                      ${groupLabel || msg("Ungrouped")}
+                                  </h2>
+                              </legend>`
+                            : nothing
+                    }
                     ${
                         isList
                             ? html`<ul part="app-group-rows" class="app-group-rows" role="list">

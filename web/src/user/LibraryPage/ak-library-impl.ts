@@ -166,6 +166,14 @@ export class LibraryPage extends WithSession(AKElement) {
         return this.uiConfig.enabledFeatures.search ?? true;
     }
 
+    public get libraryTitleEnabled(): boolean {
+        return this.uiConfig.enabledFeatures.libraryTitle ?? true;
+    }
+
+    public get appGroupHeadersEnabled(): boolean {
+        return this.uiConfig.enabledFeatures.appGroupHeaders ?? true;
+    }
+
     //#endregion
 
     //#region State
@@ -412,6 +420,7 @@ export class LibraryPage extends WithSession(AKElement) {
             selectedApp,
             groupedApps,
             targetRef: this.targetRef,
+            showGroupHeaders: this.appGroupHeadersEnabled,
         });
     }
 
@@ -583,13 +592,26 @@ export class LibraryPage extends WithSession(AKElement) {
 
     protected override render() {
         const hasApps = this.apps.some(appHasLaunchUrl);
+        // payware: with the title and the search both switched off the page has no header at all,
+        // the grid/list toggle included, so the library is the applications alone.
+        const showHeader = this.libraryTitleEnabled || this.searchEnabled;
 
         return html`<div class="pf-c-page__main">
-            <div class="pf-c-page__header pf-c-content">
-                <h1 class="pf-c-page__title">${msg("Application Dashboard")}</h1>
-                ${hasApps ? this.renderViewToggle() : null}
-                ${this.searchEnabled ? this.renderSearch() : null}
-            </div>
+            ${
+                showHeader
+                    ? html`<div class="pf-c-page__header pf-c-content">
+                          ${
+                              this.libraryTitleEnabled
+                                  ? html`<h1 class="pf-c-page__title">
+                                        ${msg("Application Dashboard")}
+                                    </h1>`
+                                  : nothing
+                          }
+                          ${hasApps ? this.renderViewToggle() : nothing}
+                          ${this.searchEnabled ? this.renderSearch() : nothing}
+                      </div>`
+                    : nothing
+            }
             <main
                 ${AKSkipToContent.ref}
                 id="main-content"

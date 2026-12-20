@@ -32,6 +32,98 @@ import { css, CSSResult, html } from "lit";
 import { customElement } from "lit/decorators.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 
+/**
+ * payware: translates the prompt labels our blueprints set, which reach the page in English.
+ * Translates common prompt labels to the current locale.
+ * Falls back to the original label if no translation is found.
+ * Uses case-insensitive matching for robustness.
+ */
+export function translatePromptLabel(label: string): string {
+    const normalizedLabel = label.trim();
+    const translations: Record<string, () => string> = {
+        // Password variations
+        "Password": () => msg("Password", { id: "prompt-label-password" }),
+        "password": () => msg("Password", { id: "prompt-label-password" }),
+        "New Password": () => msg("New Password", { id: "prompt-label-new-password" }),
+        "New password": () => msg("New Password", { id: "prompt-label-new-password" }),
+        "new password": () => msg("New Password", { id: "prompt-label-new-password" }),
+        // Repeat password variations
+        "Repeat New Password": () =>
+            msg("Repeat New Password", { id: "prompt-label-repeat-new-password" }),
+        "Repeat new password": () =>
+            msg("Repeat New Password", { id: "prompt-label-repeat-new-password" }),
+        "Password (repeat)": () =>
+            msg("Password (repeat)", { id: "prompt-label-password-repeat" }),
+        "password (repeat)": () =>
+            msg("Password (repeat)", { id: "prompt-label-password-repeat" }),
+        "Repeat Password": () => msg("Repeat Password", { id: "prompt-label-repeat-password" }),
+        "Repeat password": () => msg("Repeat Password", { id: "prompt-label-repeat-password" }),
+        "repeat password": () => msg("Repeat Password", { id: "prompt-label-repeat-password" }),
+        "Confirm Password": () => msg("Repeat Password", { id: "prompt-label-repeat-password" }),
+        "Confirm password": () => msg("Repeat Password", { id: "prompt-label-repeat-password" }),
+        "confirm password": () => msg("Repeat Password", { id: "prompt-label-repeat-password" }),
+        // Name fields
+        "First Name": () => msg("First Name", { id: "prompt-label-first-name" }),
+        "First name": () => msg("First Name", { id: "prompt-label-first-name" }),
+        "first name": () => msg("First Name", { id: "prompt-label-first-name" }),
+        "Last Name": () => msg("Last Name", { id: "prompt-label-last-name" }),
+        "Last name": () => msg("Last Name", { id: "prompt-label-last-name" }),
+        "last name": () => msg("Last Name", { id: "prompt-label-last-name" }),
+        // Other fields
+        "Email": () => msg("Email", { id: "prompt-label-email" }),
+        "email": () => msg("Email", { id: "prompt-label-email" }),
+        "Username": () => msg("Username", { id: "prompt-label-username" }),
+        "username": () => msg("Username", { id: "prompt-label-username" }),
+        // Language preference
+        "Preferred Language": () =>
+            msg("Preferred Language", { id: "prompt-label-preferred-language" }),
+        "preferred language": () =>
+            msg("Preferred Language", { id: "prompt-label-preferred-language" }),
+    };
+    return translations[normalizedLabel]?.() ?? label;
+}
+
+/**
+ * Translates common prompt placeholder text to the current locale.
+ * Falls back to the original text if no translation is found.
+ */
+function translatePromptPlaceholder(placeholder: string): string {
+    const normalizedPlaceholder = placeholder.trim();
+    const translations: Record<string, () => string> = {
+        // Password placeholders
+        "Password": () => msg("Password", { id: "prompt-placeholder-password" }),
+        "password": () => msg("Password", { id: "prompt-placeholder-password" }),
+        "New Password": () => msg("New Password", { id: "prompt-placeholder-new-password" }),
+        "New password": () => msg("New Password", { id: "prompt-placeholder-new-password" }),
+        "Password (repeat)": () =>
+            msg("Password (repeat)", { id: "prompt-placeholder-password-repeat" }),
+        "Repeat New Password": () =>
+            msg("Repeat New Password", { id: "prompt-placeholder-repeat-new-password" }),
+        "Repeat Password": () =>
+            msg("Repeat Password", { id: "prompt-placeholder-repeat-password" }),
+        // Name placeholders
+        "First Name": () => msg("First Name", { id: "prompt-placeholder-first-name" }),
+        "Last Name": () => msg("Last Name", { id: "prompt-placeholder-last-name" }),
+    };
+    return translations[normalizedPlaceholder]?.() ?? placeholder;
+}
+
+/**
+ * Translates common prompt sub_text/help text to the current locale.
+ * Falls back to the original text if no translation is found.
+ */
+function translatePromptSubText(subText: string): string {
+    const translations: Record<string, () => string> = {
+        "Password must be at least 8 characters and include uppercase, lowercase, number, and special character.":
+            () =>
+                msg(
+                    "Password must be at least 8 characters and include uppercase, lowercase, number, and special character.",
+                    { id: "prompt-subtext-password-requirements" },
+                ),
+    };
+    return translations[subText]?.() ?? subText;
+}
+
 // Fixes horizontal rule <hr> warning in select dropdowns.
 
 /**
@@ -96,7 +188,7 @@ export class PromptStage extends WithCapabilitiesConfig(
                     type="text"
                     id=${fieldId}
                     name="${prompt.fieldKey}"
-                    placeholder="${prompt.placeholder}"
+                    placeholder="${translatePromptPlaceholder(prompt.placeholder)}"
                     autocomplete="off"
                     class="pf-c-form-control"
                     ?required=${prompt.required}
@@ -159,7 +251,7 @@ ${prompt.initialValue}</textarea>`;
                     type="password"
                     id=${fieldId}
                     name="${prompt.fieldKey}"
-                    placeholder="${prompt.placeholder}"
+                    placeholder="${translatePromptPlaceholder(prompt.placeholder)}"
                     autocomplete="new-password"
                     class="pf-c-form-control"
                     ?required=${prompt.required}
@@ -269,7 +361,8 @@ ${prompt.initialValue}</textarea>`;
             return null;
         }
 
-        return html`<p class="pf-c-form__helper-text">${unsafeHTML(prompt.subText)}</p>`;
+        const translatedSubText = translatePromptSubText(prompt.subText);
+        return html`<p class="pf-c-form__helper-text">${unsafeHTML(translatedSubText)}</p>`;
     }
 
     protected shouldRenderInWrapper(prompt: StagePrompt): boolean {
@@ -283,8 +376,10 @@ ${prompt.initialValue}</textarea>`;
     }
 
     protected renderField(prompt: StagePrompt): SlottedTemplateResult {
+        const translatedLabel = translatePromptLabel(prompt.label);
         // Checkbox is rendered differently
         if (prompt.type === PromptTypeEnum.Checkbox) {
+            const translatedSubText = prompt.subText ? translatePromptSubText(prompt.subText) : "";
             return html`<div class="pf-c-check">
                 <input
                     type="checkbox"
@@ -294,13 +389,13 @@ ${prompt.initialValue}</textarea>`;
                     ?checked=${prompt.initialValue !== ""}
                     ?required=${prompt.required}
                 />
-                <label class="pf-c-check__label" for="${prompt.fieldKey}">${prompt.label}</label>
+                <label class="pf-c-check__label" for="${prompt.fieldKey}">${translatedLabel}</label>
                 ${
                     prompt.required
                         ? html`<p class="pf-c-form__helper-text">${msg("Required.")}</p>`
                         : null
                 }
-                <p class="pf-c-form__helper-text">${unsafeHTML(prompt.subText)}</p>
+                <p class="pf-c-form__helper-text">${unsafeHTML(translatedSubText)}</p>
             </div>`;
         }
 
@@ -313,7 +408,7 @@ ${prompt.initialValue}</textarea>`;
                         required: prompt.required,
                         htmlFor: `field-${prompt.fieldKey}`,
                     },
-                    prompt.label,
+                    translatedLabel,
                 )}
                 ${this.renderPromptInner(prompt)} ${this.renderPromptHelpText(prompt)}
                 ${AKFormErrors({ errors })}
